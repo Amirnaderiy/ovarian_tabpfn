@@ -45,8 +45,8 @@ python scripts/05_shap_complete_cases.py # SHAP in patients with HE4 and CA125 m
 python scripts/06_second_revision.py    # Supplementary Tables S1 and S3-S6
 ```
 
-All comparators run at the default settings of their libraries; the settings of earlier
-versions of the paper are kept in `src/ovarian_tabpfn/config.py` for Supplementary Table S5.
+Comparator settings are in `src/ovarian_tabpfn/config.py`. Script 06 also runs the comparators
+at library defaults and tunes all models by nested cross-validation.
 
 Each script lists its options with `--help`. Script 02 needs only the predictions in `results/`, so the reported metrics can be reproduced without running TabPFN-3.
 

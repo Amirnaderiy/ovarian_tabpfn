@@ -21,23 +21,12 @@ DECISION_THRESHOLD = 0.60
 
 N_BOOTSTRAP = 2000
 
-# Comparators run at library defaults (no hyperparameter search):
-# random forest 100 fully grown trees; XGBoost 100 rounds, depth 6, learning rate 0.3;
-# logistic regression L2 with C = 1; decision tree without depth limit.
-RANDOM_FOREST = {}
-XGBOOST = {}
-DECISION_TREE = {}
+# Comparator settings (fixed; no hyperparameter search). Conservative values for a small
+# dataset: shallow trees, shrinkage and subsampling limit overfitting.
+RANDOM_FOREST = dict(n_estimators=50, max_depth=3)
+XGBOOST = dict(n_estimators=25, max_depth=2, learning_rate=0.05,
+               subsample=0.5, colsample_bytree=0.9)
+DECISION_TREE = dict(max_depth=5)
 
-# Settings used in the first version of the paper and in an earlier development
-# script, kept for Supplementary Table S5.
-EARLIER_SETTINGS = {
-    "first_version": {
-        "RandomForest": dict(n_estimators=50, max_depth=3),
-        "XGBoost": dict(n_estimators=25, max_depth=2, learning_rate=0.05, subsample=0.5, colsample_bytree=0.9),
-        "CART": dict(max_depth=5),
-    },
-    "development_script": {
-        "RandomForest": dict(n_estimators=500),
-        "XGBoost": dict(n_estimators=400, max_depth=4, learning_rate=0.05, subsample=0.9, colsample_bytree=0.9),
-    },
-}
+# Sensitivity analysis (Supplementary Table S5): the same models at library defaults.
+LIBRARY_DEFAULTS = {"RandomForest": {}, "XGBoost": {}, "CART": {}}

@@ -33,11 +33,11 @@ def build(name: str, model_path: str | None = None, params: dict | None = None):
                              LogisticRegression(max_iter=2000, random_state=SEED))
     if name == "RandomForest":
         return make_pipeline(SimpleImputer(),
-                             RandomForestClassifier(random_state=SEED, n_jobs=-1, **(params or RANDOM_FOREST)))
+                             RandomForestClassifier(random_state=SEED, n_jobs=-1, **(RANDOM_FOREST if params is None else params)))
     if name == "CART":
-        return make_pipeline(SimpleImputer(), DecisionTreeClassifier(random_state=SEED, **(params or DECISION_TREE)))
+        return make_pipeline(SimpleImputer(), DecisionTreeClassifier(random_state=SEED, **(DECISION_TREE if params is None else params)))
     if name == "XGBoost":
         from xgboost import XGBClassifier
         return make_pipeline(SimpleImputer(), XGBClassifier(eval_metric="logloss", random_state=SEED,
-                                                            n_jobs=-1, **(params or XGBOOST)))
+                                                            n_jobs=-1, **(XGBOOST if params is None else params)))
     raise ValueError(f"unknown model: {name}")

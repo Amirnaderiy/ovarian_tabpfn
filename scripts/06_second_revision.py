@@ -3,7 +3,7 @@
 S1  missing values by outcome class for every variable
 S3  all models refitted in the 324 patients with both HE4 and CA125 measured, plus ROMA
 S4  spread of AUC and Brier score across the ten repeats; calcium kept as recorded
-S5  random forest, XGBoost and decision tree at the settings of earlier versions
+S5  random forest, XGBoost and decision tree at library default settings
 S6  all models tuned by nested cross-validation (inner 5-fold grid search)
 
 TabPFN-3 is run only when --model-path (or TABPFN_MODEL_PATH) is given; otherwise
@@ -25,7 +25,7 @@ from sklearn.metrics import brier_score_loss, roc_auc_score
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 
 from ovarian_tabpfn import models, stats
-from ovarian_tabpfn.config import EARLIER_SETTINGS, N_SPLITS, SEED
+from ovarian_tabpfn.config import LIBRARY_DEFAULTS, N_SPLITS, SEED
 from ovarian_tabpfn.cv import splits
 from ovarian_tabpfn.data import load_dataset, prepare
 
@@ -133,13 +133,13 @@ def main():
     # S1
     missingness(raw, df, yv).to_csv(out / "S1_missingness_by_class.csv", index=False)
 
-    # main analysis at library defaults, per repeat
+    # main analysis (fixed settings), per repeat
     rep = {"TabPFN3": tabpfn_repeats("main", X, y, folds)}
     for name in COMPARATORS:
         print(name)
         rep[name] = per_repeat(partial(models.build, name), X, y, folds)
     main_preds = {k: v.mean(axis=0) for k, v in rep.items()}
-    compare(yv, main_preds).to_csv(out / "main_library_defaults.csv")
+    compare(yv, main_preds).to_csv(out / "main_fixed_settings.csv")
 
     # S4: spread across repeats and calcium as recorded
     spread = pd.DataFrame({k: {"auc_averaged": roc_auc_score(yv, v.mean(0)),
@@ -158,13 +158,15 @@ def main():
     spread["delong_p_vs_main"] = [stats.delong(yv, main_preds[k], ca[k]) for k in spread.index]
     spread.to_csv(out / "S4_repeats_and_calcium.csv")
 
-    # S5: earlier settings
+    # S5: library defaults
     rows = []
-    for label, settings in EARLIER_SETTINGS.items():
-        for name, params in settings.items():
-            p = per_repeat(partial(models.build, name, None, params), X, y, folds).mean(0)
-            rows.append({"settings": label, "model": name, **summary(yv, p, main_preds["TabPFN3"])})
-    pd.DataFrame(rows).to_csv(out / "S5_earlier_settings.csv", index=False)
+    for name, params in LIBRARY_DEFAULTS.items():
+        p = per_repeat(partial(models.build, name, None, params), X, y, folds).mean(0)
+        rows.append({"model": name, **summary(yv, p, main_preds["TabPFN3"])})
+    rows.append({"model": "LogReg", **summary(yv, main_preds["LogReg"], main_preds["TabPFN3"])})
+    table = pd.DataFrame(rows).set_index("model")
+    table["holm_p"] = stats.holm(table["delong_p"].to_numpy())
+    table.to_csv(out / "S5_library_defaults.csv")
 
     # S3: complete cases (HE4 and CA125 measured), every model refitted within the subset
     keep = (df["HE4"].notna() & df["CA125"].notna()).to_numpy()

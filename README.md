@@ -40,8 +40,13 @@ Download `Supplementary data 1.xlsx` and place it in `data/`.
 python scripts/01_cross_validation.py   # repeated 10 x 10 cross-validation
 python scripts/02_evaluate.py           # metrics, statistical tests and figures
 python scripts/03_shap.py               # SHAP interpretation
-python scripts/04_revision_analyses.py  # additional analyses
+python scripts/04_revision_analyses.py  # clinical references, SHAP stability
+python scripts/05_shap_complete_cases.py # SHAP in patients with HE4 and CA125 measured
+python scripts/06_second_revision.py    # Supplementary Tables S1 and S3-S6
 ```
+
+All comparators run at the default settings of their libraries; the settings of earlier
+versions of the paper are kept in `src/ovarian_tabpfn/config.py` for Supplementary Table S5.
 
 Each script lists its options with `--help`. Script 02 needs only the predictions in `results/`, so the reported metrics can be reproduced without running TabPFN-3.
 

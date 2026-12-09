@@ -29,11 +29,10 @@ def remove_implausible_values(df: pd.DataFrame, ranges=PLAUSIBLE_RANGES) -> pd.D
 def cancer_label(df: pd.DataFrame) -> pd.Series:
     """1 = ovarian cancer, 0 = benign tumour.
 
-    The file does not document the coding of TYPE. Cancer patients are older
-    (median 53 vs 36 years in the original publication), which fixes the orientation.
+    TYPE holds the histopathological diagnosis: 0 = ovarian cancer (171 patients),
+    1 = benign ovarian tumour (178), as in the original publication.
     """
-    cancer_code = df.groupby(TARGET)["Age"].median().idxmax()
-    return (df[TARGET] == cancer_code).astype(int).rename("cancer")
+    return (df[TARGET] == 0).astype(int).rename("cancer")
 
 
 def prepare(path: str | Path) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame]:

@@ -43,6 +43,8 @@ GRIDS = {
                      "randomforestclassifier__max_features": ["sqrt", 0.33]},
 }
 TABPFN_GRID = {"n_estimators": [8, 16, 32], "softmax_temperature": [0.75, 0.9, 1.0]}
+# Starting point for the grid search: library defaults, with 300 trees for the random forest.
+NESTED_BASE = {"LogReg": None, "CART": {}, "XGBoost": {}, "RandomForest": {"n_estimators": 300}}
 
 
 def per_repeat(make_model, X, y, folds):
@@ -96,7 +98,8 @@ def nested(name, X, y, folds, model_path=None):
         if name == "TabPFN3":
             search = GridSearchCV(models.tabpfn(model_path), TABPFN_GRID, scoring="roc_auc", cv=inner)
         else:
-            search = GridSearchCV(models.build(name), GRIDS[name], scoring="roc_auc", cv=inner, n_jobs=2)
+            search = GridSearchCV(models.build(name, None, NESTED_BASE[name]), GRIDS[name],
+                                  scoring="roc_auc", cv=inner, n_jobs=2)
         search.fit(X.iloc[train], y[train])
         total[test] += search.predict_proba(X.iloc[test])[:, 1]
         count[test] += 1
